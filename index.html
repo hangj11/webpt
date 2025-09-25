@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="바이브 코딩과 AI 크리에이티비티로 여는 새로운 창작의 시대. 직관과 인공지능의 시너지, 그리고 창작의 미래."
+    />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta
+      property="og:title"
+      content="Vibe Coding & AI Creativity: A Deep Dive"
+    />
+    <meta
+      property="og:description"
+      content="직관과 AI가 만나는 창작의 세계. 바이브 코딩, AI 협업, 그리고 창작의 미래에 대한 깊이있는 탐구."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Vibe Coding & AI Creativity: A Deep Dive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 24 24'%3E%3Cdefs/%3E%3Ccircle cx='12' cy='12' r='10' fill='%2300ffff'/%3E%3Cpath d='M5 13c3-6 11-6 14 0' stroke='%23000000' stroke-width='2' fill='none'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* --- 테마 변수 --- */
+      :root {
+        --bg: #0a0a0a;
+        --text: #e0e0e0;
+        --muted: #a0a0a0;
+        --soft: #c0c0c0;
+        --card: rgba(255, 255, 255, 0.05);
+        --card-border: rgba(255, 255, 255, 0.12);
+        --accent1: #00ffff;
+        --accent2: #ff00ff;
+        --cursor: rgba(0, 255, 255, 0.7);
+        --cursor-bg: rgba(0, 255, 255, 0.1);
+        --progress: #00ffff;
+      }
+      [data-theme="light"] {
+        --bg: #ffffff;
+        --text: #0a0a0a;
+        --muted: #4b5563;
+        --soft: #374151;
+        --card: rgba(0, 0, 0, 0.03);
+        --card-border: rgba(0, 0, 0, 0.08);
+        --cursor: rgba(59, 130, 246, 0.8);
+        --cursor-bg: rgba(59, 130, 246, 0.12);
+        --progress: #3b82f6;
+      }
+
+      /* --- 기본 스타일 및 폰트 설정 --- */
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 64px; /* 고정 요소 고려 */
+        --scroll: 0%;
+      }
+      body {
+        font-family: "Noto Sans KR", sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 0;
+        cursor: none; /* 커서 숨김 */
+      }
+
+      /* 스크롤 스냅 - 부드러운 전체 화면 섹션 경험 (과도한 고정 방지 위해 proximity) */
+      main {
+        scroll-snap-type: y proximity;
+      }
+      .hero-section,
+      .content-section,
+      .footer-section {
+        scroll-snap-align: start;
+      }
+
+      /* --- 동적 배경 효과 --- */
+      #interactive-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+      }
+
+      /* --- 커스텀 커서 --- */
+      .custom-cursor {
+        position: fixed;
+        width: 30px;
+        height: 30px;
+        border: 2px solid var(--cursor);
+        border-radius: 50%;
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+        transition: width 0.2s ease, height 0.2s ease,
+          background-color 0.2s ease, transform 0.2s ease;
+        z-index: 9999;
+        -webkit-backdrop-filter: blur(2px);
+        backdrop-filter: blur(2px);
+      }
+
+      .custom-cursor.hover {
+        width: 50px;
+        height: 50px;
+        background-color: var(--cursor-bg);
+      }
+      .custom-cursor.text-hover {
+        width: 10px;
+        height: 50px;
+        border-radius: 5px;
+        transform: translate(-50%, -50%) rotate(0deg);
+      }
+
+      /* --- 블로그 컨테이너 --- */
+      .blog-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 2rem;
+      }
+
+      /* --- Hero 및 콘텐츠 섹션 (풀스크린 슬라이드 모드) --- */
+      .hero-section,
+      .content-section,
+      .footer-section {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        margin-bottom: 0; /* 슬라이드 모드에서는 마진 제거 */
+        padding: 5rem 0;
+      }
+
+      .title-main {
+        font-size: clamp(2.5rem, 7vw, 5.5rem);
+        font-weight: 900;
+        letter-spacing: -2px;
+        background: linear-gradient(90deg, var(--accent1), var(--accent2));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+        animation: text-glow 2s infinite alternate;
+      }
+
+      .subtitle {
+        font-size: clamp(1rem, 2vw, 1.5rem);
+        color: var(--muted);
+        margin-top: 1.5rem;
+        max-width: 600px;
+      }
+
+      .scroll-down-indicator {
+        position: absolute;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: rgba(255, 255, 255, 0.5);
+        animation: bounce 2s infinite;
+      }
+      .scroll-down-indicator svg {
+        width: 24px;
+        height: 24px;
+      }
+
+      .content-section,
+      .footer-section {
+        text-align: left;
+        align-items: flex-start;
+      }
+
+      .section-title {
+        font-size: clamp(2rem, 5vw, 3rem);
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 2.5rem;
+        text-align: center;
+        position: relative;
+        width: 100%;
+      }
+
+      .section-title::after {
+        content: "";
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 4px;
+        background: linear-gradient(90deg, var(--accent1), var(--accent2));
+        border-radius: 2px;
+      }
+
+      .content-section p,
+      .content-section ul,
+      .content-section blockquote,
+      .footer-section p {
+        font-size: 1.125rem;
+        line-height: 1.8;
+        color: var(--soft);
+        margin-bottom: 1.5rem;
+      }
+
+      .content-section .highlight {
+        color: var(--accent1);
+        font-weight: 500;
+      }
+
+      .content-box {
+        position: relative;
+        background: var(--card);
+        border-radius: 1rem;
+        padding: 2.5rem;
+        margin: 2rem 0;
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        width: 100%;
+        border: 1px solid var(--card-border);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        will-change: transform;
+      }
+      .content-box:hover {
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      }
+      .content-box.gradient-border {
+        background: linear-gradient(var(--bg), var(--bg)) padding-box,
+          linear-gradient(135deg, var(--accent1), var(--accent2)) border-box;
+        border: 1.5px solid transparent;
+      }
+      .tilt {
+        transform-style: preserve-3d;
+        perspective: 800px;
+      }
+
+      blockquote {
+        border-left: 4px solid var(--accent1);
+        padding-left: 1.5rem;
+        margin-left: 0;
+        font-style: italic;
+        color: var(--text);
+      }
+
+      /* --- 스크롤 애니메이션 --- */
+      .scroll-animate {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+      }
+      .scroll-animate.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* --- 사이드 네비게이션 --- */
+      .side-nav {
+        position: fixed;
+        top: 50%;
+        right: 2rem;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        z-index: 1000;
+      }
+      .side-nav a {
+        width: 12px;
+        height: 12px;
+        background-color: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        transition: background-color 0.3s, transform 0.3s ease-out;
+        position: relative;
+      }
+      .side-nav a:hover {
+        background-color: rgba(0, 255, 255, 0.5);
+        transform: scale(1.2);
+      }
+      .side-nav a.active {
+        background-color: var(--accent1);
+        transform: scale(1.5);
+      }
+      .side-nav a::after {
+        content: attr(title);
+        position: absolute;
+        right: 140%;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+      }
+      [data-theme="light"] .side-nav a::after {
+        background: rgba(0, 0, 0, 0.75);
+      }
+      .side-nav a:hover::after {
+        opacity: 1;
+      }
+
+      /* 상단 스크롤 진행바 */
+      .progress-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 4px;
+        width: var(--scroll);
+        background: linear-gradient(90deg, var(--accent1), var(--accent2));
+        z-index: 1100;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+      }
+
+      /* 상단 테마 토글 + 브랜드 */
+      .topbar {
+        position: fixed;
+        top: 12px;
+        left: 16px;
+        right: 16px;
+        z-index: 1101;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none; /* 아이콘만 클릭되도록 */
+      }
+      .brand {
+        pointer-events: auto;
+        background: linear-gradient(90deg, var(--accent1), var(--accent2));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+      }
+      .theme-toggle {
+        pointer-events: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        color: var(--text);
+        transition: background 0.2s ease, transform 0.2s ease;
+        -webkit-user-select: none;
+        user-select: none;
+        cursor: pointer;
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+      }
+      .theme-toggle:hover {
+        transform: translateY(-1px);
+      }
+
+      /* --- 키프레임 애니메이션 --- */
+      @keyframes text-glow {
+        from {
+          text-shadow: 0 0 10px rgba(0, 255, 255, 0.2),
+            0 0 20px rgba(255, 0, 255, 0.2);
+        }
+        to {
+          text-shadow: 0 0 20px rgba(0, 255, 255, 0.5),
+            0 0 30px rgba(255, 0, 255, 0.5);
+        }
+      }
+
+      @keyframes bounce {
+        0%,
+        20%,
+        50%,
+        80%,
+        100% {
+          transform: translate(-50%, 0);
+        }
+        40% {
+          transform: translate(-50%, -15px);
+        }
+        60% {
+          transform: translate(-50%, -7px);
+        }
+      }
+
+      /* 접근성: 스킵 링크 */
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: auto;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+      }
+      .skip-link:focus {
+        position: fixed;
+        left: 16px;
+        top: 56px;
+        width: auto;
+        height: auto;
+        background: #111827;
+        color: #fff;
+        padding: 8px 12px;
+        border-radius: 6px;
+        z-index: 1200;
+      }
+
+      /* 유틸: 트랜지션 딜레이 */
+      .delay-200 {
+        transition-delay: 0.2s;
+      }
+
+      /* Back to Top 버튼 */
+      .to-top {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 999px;
+        border: 1px solid var(--card-border);
+        background: var(--card);
+        color: var(--text);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(10px);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        z-index: 1102;
+      }
+      .to-top.visible {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+
+      /* 모션 감소 선호 시: 애니메이션 최소화 */
+      @media (prefers-reduced-motion: reduce) {
+        .custom-cursor {
+          display: none !important;
+        }
+        .scroll-animate {
+          transition: none;
+        }
+        .title-main {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a href="#hero" class="skip-link">본문 바로가기</a>
+    <div class="progress-bar" aria-hidden="true"></div>
+    <div class="topbar">
+      <div class="brand select-none text-lg sm:text-xl">Vibe × AI</div>
+      <button id="themeToggle" class="theme-toggle" aria-label="테마 전환">
+        <span id="themeIcon" aria-hidden="true">🌙</span>
+        <span class="hidden sm:inline">테마</span>
+      </button>
+    </div>
+    <canvas id="interactive-bg"></canvas>
+    <div class="custom-cursor"></div>
+
+    <button class="to-top" id="toTop" aria-label="맨 위로">▲</button>
+
+    <nav class="side-nav">
+      <a href="#hero" title="Intro"></a>
+      <a href="#sec1" title="Section 1"></a>
+      <a href="#sec2" title="Section 2"></a>
+      <a href="#sec3" title="Section 3"></a>
+      <a href="#sec4" title="Section 4"></a>
+      <a href="#sec5" title="Section 5"></a>
+      <a href="#footer" title="Outro"></a>
+    </nav>
+
+    <main class="blog-container">
+      <header class="hero-section" id="hero">
+        <h1 class="title-main scroll-animate">VIBE CODING & AI CREATIVITY</h1>
+        <p class="subtitle scroll-animate delay-200">
+          엄격한 논리보다 '느낌'을, 고독한 작업보다 AI와의 '협업'을. 창작의
+          패러다임이 바뀌고 있습니다. 직관과 인공지능이 만나 펼쳐지는 새로운
+          창작의 세계로 당신을 초대합니다.
+        </p>
+        <div class="scroll-down-indicator">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="m19.5 8.25-7.5 7.5-7.5-7.5"
+            />
+          </svg>
+        </div>
+      </header>
+
+      <section class="content-section" id="sec1">
+        <div>
+          <h2 class="section-title scroll-animate">1. '바이브 코딩'의 등장</h2>
+          <p class="scroll-animate">
+            소프트웨어 개발은 전통적으로 철저한 계획과 명세에 기반한 공학의
+            영역이었습니다. 하지만 기술이 발전하고, 개인의 창의성이 중요해지면서
+            새로운 흐름이 나타나기 시작했습니다. 바로 '바이브 코딩(Vibe
+            Coding)'입니다.
+          </p>
+          <div class="content-box gradient-border tilt scroll-animate">
+            <p>
+              <strong>바이브 코딩이란,</strong> 엄격한 계획 대신
+              <span class="highlight">'느낌'과 '직관'</span>에 따라 아이디어를
+              빠르게 만들고 발전시키는 개발 방식입니다. 최종 결과물의 '분위기'와
+              사용자 경험(Vibe)을 먼저 포착하고, 그것을 기술적으로 구현해나가는
+              예술적 접근에 가깝습니다.
+            </p>
+          </div>
+          <p class="scroll-animate">
+            마치 재즈 연주자가 악보 없이 즉흥 연주를 하듯, 바이브 코더는
+            머릿속의 추상적인 느낌을 코드로 자유롭게 표현하며 예상치 못한
+            결과물을 만들어냅니다. 이는 '정답'을 찾아가는 과정이 아닌, '매력'을
+            창조하는 과정입니다.
+          </p>
+        </div>
+      </section>
+
+      <section class="content-section" id="sec2">
+        <div>
+          <h2 class="section-title scroll-animate">
+            2. 왜 지금, 바이브 코딩인가?
+          </h2>
+          <p class="scroll-animate">
+            이러한 흐름은 우연이 아닙니다. 기술의 발전과 문화적 변화가 맞물리며
+            바이브 코딩이 자연스럽게 수면 위로 떠올랐습니다.
+          </p>
+          <blockquote class="scroll-animate">
+            <p>
+              "기술은 인간의 표현력을 확장하는 도구다. 도구가 발전할수록, 우리는
+              더 직관적이고 자유로운 방식으로 창작할 수 있게 된다."
+            </p>
+          </blockquote>
+          <p class="scroll-animate">
+            개발 도구와 프레임워크의 발전으로 아이디어 구현 속도가 비약적으로
+            빨라졌습니다. 또한, 개인의 취향과 경험이 중요한 콘텐츠가 넘쳐나는
+            '크리에이터 이코노미' 시대가 도래하며, 논리적 완결성보다 독창적인
+            '바이브'가 더 큰 가치를 지니게 되었습니다.
+          </p>
+        </div>
+      </section>
+
+      <section class="content-section" id="sec3">
+        <div>
+          <h2 class="section-title scroll-animate">
+            3. AI, 창의성의 폭발을 이끌다
+          </h2>
+          <p class="scroll-animate">
+            바이브 코딩이 '직관'이라는 엔진을 가졌다면, 생성형 AI는 그 엔진에
+            주입되는 강력한 '연료'입니다. AI는 바이브 코딩의 불확실성을 줄이고,
+            창의적 과정을 경이로운 수준으로 가속합니다.
+          </p>
+          <div class="content-box gradient-border tilt scroll-animate">
+            <p>
+              AI는 더 이상 단순한 보조 도구가 아닙니다. 아이디어를 제안하고,
+              코드를 작성하며, 디자인 시안을 만들어내는
+              <span class="highlight">'창의적 파트너(Creative Partner)'</span>로
+              진화했습니다.
+            </p>
+            <ul>
+              <li class="scroll-animate">
+                💡
+                <strong class="text-cyan-300">아이디어 증폭:</strong>
+                "사이버펑크 스타일의 날씨 앱"이라는 모호한 아이디어를 입력하면,
+                AI는 수십 가지의 UI 디자인, 아이콘, 컬러 팔레트를 순식간에
+                제안합니다.
+              </li>
+              <li class="scroll-animate">
+                🤖 <strong class="text-cyan-300">코드 생성:</strong> "마우스
+                움직임에 따라 배경이 반응하는 파티클 효과"를 원한다고 말하면,
+                AI는 즉시 실행 가능한 JavaScript 코드를 작성해줍니다.
+              </li>
+              <li class="scroll-animate">
+                🖼️ <strong class="text-cyan-300">에셋 생성:</strong> "신비로운
+                숲속 배경 음악"이나 "게임에 필요한 8비트 스타일 아이템 아이콘"도
+                이제는 AI를 통해 즉시 만들어낼 수 있습니다.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section" id="sec4">
+        <div>
+          <h2 class="section-title scroll-animate">
+            4. 새로운 협업: 인간과 AI의 시너지
+          </h2>
+          <p class="scroll-animate">
+            미래의 창작은 '인간 vs AI'가 아닌
+            <span class="highlight">'인간 &times; AI'</span>의 형태가 될
+            것입니다. 이 새로운 협업 모델에서 인간의 역할은 더욱 중요해집니다.
+          </p>
+          <blockquote class="scroll-animate">
+            <p>
+              인간은 창의적인 <strong class="highlight">'질문'</strong>을
+              던지고, 예술적인 <strong class="highlight">'방향'</strong>을
+              제시하며, 최종 결과물의
+              <strong class="highlight">'품질'</strong>을 결정합니다. AI는 그
+              비전을 실현하기 위한 기술과 속도를 제공하는 최고의 조력자입니다.
+            </p>
+          </blockquote>
+          <p class="scroll-animate">
+            따라서 '프롬프트 엔지니어링', 즉 AI의 잠재력을 최대한 이끌어낼 수
+            있는 질문을 설계하는 능력이 새로운 핵심 역량으로 떠오르고 있습니다.
+            이는 단순히 명령어를 입력하는 기술을 넘어, 자신의 비전을 명확히
+            이해하고 AI와 효과적으로 소통하는 능력입니다.
+          </p>
+        </div>
+      </section>
+
+      <section class="content-section" id="sec5">
+        <div>
+          <h2 class="section-title scroll-animate">
+            5. 잠재적 위험과 나아갈 길
+          </h2>
+          <p class="scroll-animate">
+            물론 이 새로운 창작 방식에는 그림자도 존재합니다. 구조적인 설계 없이
+            직관에만 의존하면 유지보수가 어려운 코드가 될 수 있으며, AI가 생성한
+            결과물에 대한 깊은 이해 없이 사용하면 예상치 못한 문제를 낳을 수
+            있습니다. 또한, 창작 과정의 지나친 자동화는 오히려 창의적 사고를
+            쇠퇴시킬 수 있다는 우려도 있습니다.
+          </p>
+          <p class="scroll-animate">
+            따라서 우리는 AI를 '생각 없는 기계'가 아닌, 끊임없이 배우고 영감을
+            얻을 수 있는 '파트너'로 대해야 합니다. AI가 제안한 결과물을
+            비판적으로 수용하고, 기본 원리를 학습하려는 노력을 병행할 때, 우리는
+            기술에 종속되지 않고 기술을 지배하는 진정한 'AI 네이티브
+            크리에이터'로 거듭날 수 있습니다.
+          </p>
+        </div>
+      </section>
+
+      <footer class="footer-section" id="footer">
+        <div class="text-center">
+          <h2 class="section-title scroll-animate">
+            창작의 미래가 이미 시작되었습니다.
+          </h2>
+          <p class="subtitle scroll-animate">
+            아이디어만 있다면 누구나 세상을 놀라게 할 무언가를 만들 수 있는
+            시대. 당신은 어떤 '바이브'를 세상에 보여주시겠습니까?
+          </p>
+          <p class="mt-6 text-sm text-gray-400">
+            © <span id="year"></span> Vibe × AI. All rights reserved.
+          </p>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      // --- 모바일 기기 감지 및 최적화 ---
+      const isMobile = /Mobi|Android/i.test(navigator.userAgent);
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      if (isMobile) {
+        const cursor = document.querySelector(".custom-cursor");
+        if (cursor) cursor.style.display = "none";
+        document.body.style.cursor = "auto";
+      }
+
+      // --- 테마 초기화 및 토글 ---
+      const rootEl = document.documentElement;
+      const savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "light") {
+        rootEl.setAttribute("data-theme", "light");
+      }
+      const themeToggleBtn = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const applyThemeIcon = () => {
+        const isLight = rootEl.getAttribute("data-theme") === "light";
+        themeIcon.textContent = isLight ? "🌞" : "🌙";
+        const themeColor = isLight ? "#ffffff" : "#0a0a0a";
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute("content", themeColor);
+      };
+      applyThemeIcon();
+      themeToggleBtn.addEventListener("click", () => {
+        const isLight = rootEl.getAttribute("data-theme") === "light";
+        if (isLight) {
+          rootEl.removeAttribute("data-theme");
+          localStorage.setItem("theme", "dark");
+        } else {
+          rootEl.setAttribute("data-theme", "light");
+          localStorage.setItem("theme", "light");
+        }
+        applyThemeIcon();
+      });
+
+      // --- 동적 배경 설정 ---
+      const canvas = document.getElementById("interactive-bg");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+      window.addEventListener("mousemove", (event) => {
+        mouse.x = event.clientX;
+        mouse.y = event.clientY;
+      });
+
+      window.addEventListener("resize", () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        initParticles(); // 화면 크기 변경 시 파티클 재배치
+      });
+
+      class Particle {
+        constructor(x, y, radius, color) {
+          this.x = x;
+          this.y = y;
+          this.radius = radius;
+          this.color = color;
+          this.baseX = this.x;
+          this.baseY = this.y;
+          this.density = Math.random() * 30 + 1;
+        }
+
+        draw() {
+          ctx.fillStyle = this.color;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        update() {
+          let dx = mouse.x - this.x;
+          let dy = mouse.y - this.y;
+          let distance = Math.sqrt(dx * dx + dy * dy);
+          let forceDirectionX = dx / distance;
+          let forceDirectionY = dy / distance;
+          let maxDistance = 100;
+          let force = (maxDistance - distance) / maxDistance;
+
+          if (distance < maxDistance) {
+            this.x -= forceDirectionX * force * this.density * 0.6;
+            this.y -= forceDirectionY * force * this.density * 0.6;
+          } else {
+            if (this.x !== this.baseX) {
+              let dx = this.x - this.baseX;
+              this.x -= dx / 10;
+            }
+            if (this.y !== this.baseY) {
+              let dy = this.y - this.baseY;
+              this.y -= dy / 10;
+            }
+          }
+          this.draw();
+        }
+      }
+
+      let particles = [];
+      function initParticles() {
+        particles = [];
+        // 모바일일 경우 파티클 밀도 감소
+        const particleDensity = isMobile || reduceMotion ? 60000 : 20000;
+        const particleCount = Math.floor(
+          (canvas.width * canvas.height) / particleDensity
+        );
+        const colors = ["rgba(0, 255, 255, 0.5)", "rgba(255, 0, 255, 0.5)"];
+        for (let i = 0; i < particleCount; i++) {
+          let radius = Math.random() * 1.5 + 0.5;
+          let x = Math.random() * canvas.width;
+          let y = Math.random() * canvas.height;
+          let color = colors[Math.floor(Math.random() * colors.length)];
+          particles.push(new Particle(x, y, radius, color));
+        }
+      }
+
+      let rafId;
+      function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < particles.length; i++) {
+          particles[i].update();
+        }
+        rafId = requestAnimationFrame(animateParticles);
+      }
+
+      function startParticles() {
+        if (reduceMotion) return; // 모션 감소 선호 시 비활성화
+        if (!rafId) animateParticles();
+      }
+      function stopParticles() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+
+      initParticles();
+      startParticles();
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stopParticles();
+        else startParticles();
+      });
+
+      if (!isMobile && !reduceMotion) {
+        // --- 커스텀 커서 설정 (모바일 제외) ---
+        const cursor = document.querySelector(".custom-cursor");
+        document.addEventListener("mousemove", (e) => {
+          cursor.setAttribute(
+            "style",
+            `top: ${e.clientY}px; left: ${e.clientX}px;`
+          );
+        });
+
+        document.querySelectorAll("a, button, .section-title").forEach((el) => {
+          el.addEventListener("mouseover", () => cursor.classList.add("hover"));
+          el.addEventListener("mouseout", () =>
+            cursor.classList.remove("hover")
+          );
+        });
+        document.querySelectorAll("p, h1, h2, li, blockquote").forEach((el) => {
+          el.addEventListener("mouseover", () =>
+            cursor.classList.add("text-hover")
+          );
+          el.addEventListener("mouseout", () =>
+            cursor.classList.remove("text-hover")
+          );
+        });
+      }
+
+      // --- 스크롤 애니메이션 및 사이드 네비게이션 활성화 ---
+      const scrollElements = document.querySelectorAll(".scroll-animate");
+      const sections = document.querySelectorAll("header, section, footer");
+      const navLinks = document.querySelectorAll(".side-nav a");
+
+      const elementInView = (el, dividend = 1) => {
+        const elementTop = el.getBoundingClientRect().top;
+        return (
+          elementTop <=
+          (window.innerHeight || document.documentElement.clientHeight) /
+            dividend
+        );
+      };
+
+      const progressBar = document.querySelector(".progress-bar");
+      const toTopBtn = document.getElementById("toTop");
+      const handleScroll = () => {
+        // 스크롤에 따른 요소 등장 애니메이션
+        scrollElements.forEach((el) => {
+          if (elementInView(el, 1.25)) {
+            el.classList.add("visible");
+          }
+        });
+
+        // 현재 보이는 섹션에 맞춰 네비게이션 활성화
+        let currentSection = "";
+        sections.forEach((section) => {
+          const sectionTop = section.offsetTop;
+          if (window.scrollY >= sectionTop - 60) {
+            currentSection = section.getAttribute("id");
+          }
+        });
+
+        navLinks.forEach((link) => {
+          link.classList.remove("active");
+          if (link.getAttribute("href").substring(1) === currentSection) {
+            link.classList.add("active");
+          }
+        });
+
+        // 스크롤 진행바 업데이트
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight =
+          document.documentElement.scrollHeight -
+          document.documentElement.clientHeight;
+        const scrolled = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        document.documentElement.style.setProperty("--scroll", scrolled + "%");
+
+        // Top 버튼 표시 토글
+        if (scrollTop > 400) toTopBtn.classList.add("visible");
+        else toTopBtn.classList.remove("visible");
+      };
+
+      // 초기 로드 및 스크롤 시 실행
+      handleScroll();
+      window.addEventListener("scroll", handleScroll);
+
+      // Top 버튼 동작
+      toTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // 틸트 효과 (마우스 위치에 따라 살짝 기울어짐)
+      if (!isMobile && !reduceMotion) {
+        const tilts = document.querySelectorAll(".tilt");
+        tilts.forEach((card) => {
+          card.addEventListener("mousemove", (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const midX = rect.width / 2;
+            const midY = rect.height / 2;
+            const rotX = ((y - midY) / midY) * -4; // up/down
+            const rotY = ((x - midX) / midX) * 4; // left/right
+            card.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+          });
+          card.addEventListener("mouseleave", () => {
+            card.style.transform = "rotateX(0) rotateY(0)";
+          });
+        });
+      }
+
+      // 연도 업데이트
+      const yearEl = document.getElementById("year");
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+    </script>
+  </body>
+</html>
